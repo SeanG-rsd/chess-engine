@@ -1,18 +1,28 @@
-#include <cstdint>
-#include <array>
+#include <iostream>
 
-#define NUM_PIECES 12
+#include "board.hpp"
 
-class Board {
+Board::Board() {
+    
+}
 
-    std::array<std::uint64_t, NUM_PIECES> bit_boards;
+Board::~Board() {
 
-    Board() {
-        
+}
+
+void Board::print_board(std::uint64_t board) {
+    std::uint64_t curr = board;
+    char output[64];
+    for (int i = 0; i < BOARD_SIZE * BOARD_SIZE; i++) {
+        int val = curr % 2;
+        curr /= 2;
+        output[i] = this->print_vals[val];
     }
 
-    ~Board() {
-
+    for (int y = BOARD_SIZE - 1; y >= 0; y--) {
+        for (int x = BOARD_SIZE - 1; x >= 0; x--) {
+            std::cout << output[BOARD_SIZE * y + x] << " ";
+        }
+        std::cout << '\n';
     }
-
-};
+}
