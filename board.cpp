@@ -1,8 +1,9 @@
 #include <iostream>
 
 #include "board.hpp"
+#include "piece_type.hpp"
 
-Board::Board() {
+Board::Board(const std::string& initialState) {
     
 }
 
@@ -25,4 +26,9 @@ void Board::print_board(std::uint64_t board) {
         }
         std::cout << '\n';
     }
+}
+
+PieceType Board::get_piece_type(enumSquare sq) const {
+    // TODO
+    return {nWhite, nKnight};
 }

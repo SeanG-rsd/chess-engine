@@ -1,16 +1,24 @@
-#include <iostream>
-
 #include "board.hpp"
 #include "move_generator.hpp"
+#include "chess_types.hpp"
+
+#include <string>
 
 int main() {
-    Board board = Board();
+    std::string state = "init state";
+    Board board = Board(state);
     MoveGenerator moveGenerator = MoveGenerator();
     // board.print_board(board.get_white_pawns());
-    std::uint64_t w_single_push = moveGenerator.w_single_push_targets(board.get_white_pawns(), board.get_empty());
+    // std::uint64_t w_single_push = moveGenerator.w_single_push_targets(board.get_white_pawns(), board.get_empty());
     // std::cout << "White Pawns: " << std::hex << w_single_push << "\n";
-    board.print_board(board.get_board());
+    // board.print_board(board.get_board());
     // board.print_board(board.get_piece_set(Board::nKing) | board.get_piece_set(Board::nPawn));
+    // board.print_board(moveGenerator.knight_attacks(h7));
+    // for (int i = 0; i < 64; i++) {
+    //     std::cout << i << '\n';
+    //     board.print_board(moveGenerator.get_pawn_attacks((enumSquare)i, BLACK));
+    // }
+    board.print_board(moveGenerator.get_ray_attacks(board.get_board(), dSouthEast, a7));
 
     return 0;
 }
