@@ -5,7 +5,7 @@
 #include <string>
 
 int main() {
-    std::string state = "init state";
+    std::string state = "rnbqkbnr/pp1ppppp/8/2p5/4P3/8/PPPP1PPP/RNBQKBNR w KQkq c6 0 2";
     Board board = Board(state);
     MoveGenerator moveGenerator = MoveGenerator();
     // board.print_board(board.get_white_pawns());
@@ -18,7 +18,8 @@ int main() {
     //     std::cout << i << '\n';
     //     board.print_board(moveGenerator.get_pawn_attacks((enumSquare)i, BLACK));
     // }
-    board.print_board(moveGenerator.get_ray_attacks(board.get_board(), dSouthEast, a7));
+    // board.print_board(moveGenerator.get_ray_attacks(board.get_board(), dSouthEast, a7));
+    board.print_board();
 
     return 0;
 }

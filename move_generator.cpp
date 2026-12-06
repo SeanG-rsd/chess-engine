@@ -60,7 +60,6 @@ std::uint64_t MoveGenerator::get_ray_attacks(std::uint64_t occupied, enumDir dir
 int MoveGenerator::bit_scan(std::uint64_t blocker, bool isNeg) {
     if (!isNeg) {
         std::uint64_t debruijn64 = 0x03f79d71b4cb0a89;
-        std::cout << "here\n";
         return index64_forward[((blocker & -blocker) * debruijn64) >> 58];
     } else {
         std::uint64_t debruijn64 = 0x03f79d71b4cb0a89;

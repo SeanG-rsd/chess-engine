@@ -27,9 +27,18 @@ public:
     std::uint64_t occupiedBB; // occupied squares
     std::uint64_t emptyBB = 0x0000FFFFFFFF0000;
 
-    char print_vals[2] = {
-        '.', 'X'
-    };
+    int sideToMove = 0;
+    int castlingRights = 15;
+    int enPassantSquare = 64;
+    int noEnpassant = 64;
+    int halfMove = 0;
+    int fullMove = 0;
+
+    std::string_view PIECE_CHARS = "PNBRQKpnbrqk";
+    std::uint64_t square_bit(int sq) { return 1ULL << (63 - sq); }
+
+    char char_at(int sq);
+    void set_char(int sq, char c);
 
 // public:
     std::uint64_t get_piece_set(PieceType pt) const { return pieceBB[pt.pColor] & pieceBB[pt.pType]; }
@@ -39,7 +48,7 @@ public:
 
     PieceType get_piece_type(enumSquare sq) const;
 
-    void print_board(std::uint64_t board);
+    void print_board();
 
     Board(const std::string& initialState);
     ~Board();
