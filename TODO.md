@@ -2,16 +2,6 @@
 
 What's left to make a complete, playable game of chess, in the order to do it.
 
-## 1. Finish the board state ([board.hpp](board.hpp), [board.cpp](board.cpp))
-- [ ] Parse a FEN string in the `Board(const std::string&)` constructor (it ignores its input right now)
-- [ ] Add the missing game state: side to move, castling rights, en passant square, halfmove and fullmove counters
-- [ ] Work out `occupiedBB` and `emptyBB` from `pieceBB` instead of hard-coding them (`occupiedBB` is never set; `emptyBB` goes stale after the first move)
-- [ ] Write `get_piece_type()` (a 64-entry array of pieces alongside the bitboards makes this easy)
-
-## 2. Finish `Move` ([move.hpp](move.hpp))
-- [ ] Write the getters, `is_capture` and `is_promotion`
-- [ ] Fix the setters: they should take a value and return `void`
-
 ## 3. Pseudo-legal move generation
 - [ ] Add a "pop lowest bit" loop to turn attack bitboards into a `Move` list
 - [ ] Pawn pushes and double pushes, captures, promotions, en passant

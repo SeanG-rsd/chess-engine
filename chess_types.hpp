@@ -9,7 +9,8 @@ enum enumPiece {
     nBishop,
     nRook,
     nQueen,
-    nKing
+    nKing,
+    nEmpty
 };
 
 enum enumSquare {

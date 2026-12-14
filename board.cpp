@@ -6,6 +6,7 @@
 Board::Board(const std::string& initialState) {
     int i = 0;
     for (int j = 0; j < 8; j++) pieceBB[j] = 0;
+    for (int j = 0; j < 64; j++) pieceTypes[j] = {nEmpty, nEmpty};
     std::cout << initialState << '\n';
     bool enPassant = false;
     bool half = false;
@@ -46,9 +47,6 @@ Board::Board(const std::string& initialState) {
             }
         }
     }
-
-    occupiedBB = pieceBB[nWhite] | pieceBB[nBlack];
-    emptyBB = ~occupiedBB;
 }
 
 Board::~Board() {
@@ -64,6 +62,8 @@ void Board::set_char(int sq, char c) {
 
     pieceBB[color] |= bit;
     pieceBB[piece] |= bit;
+
+    pieceTypes[sq] = {(enumPiece)color, (enumPiece)piece};
 }
 
 char Board::char_at(int sq) {
@@ -91,9 +91,4 @@ void Board::print_board() {
     std::cout << enPassantSquare << '\n';
     std::cout << halfMove << '\n';
     std::cout << fullMove << '\n';
-}
-
-PieceType Board::get_piece_type(enumSquare sq) const {
-    // TODO
-    return {nWhite, nKnight};
 }
