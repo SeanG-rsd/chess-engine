@@ -1,4 +1,5 @@
 #include <bit>
+#include <iostream>
 
 #include "move_generator.hpp"
 #include "board.hpp"
@@ -21,6 +22,41 @@ int bit_scan(std::uint64_t blocker, bool isNeg) {
 }
 
 bool is_negative_dir(enumDir dir8) { return dir8 == dSouth || dir8 == dSouthEast || dir8 == dSouthWest || dir8 == dEast; }
+
+int pop_square(std::uint64_t& bb) {
+    int bitIdx = std::countr_zero(bb);
+    bb &= bb - 1;
+    return 63 - bitIdx;
+}
+
+void add_moves(MoveList& list, int from, std::uint64_t targets, int flags) {
+    while (targets) {
+        list.add(from, pop_square(targets), flags);
+    }
+}
+
+void add_promotions(MoveList& list, int from, int to, bool capture) {
+    int base = PROMOTION | (capture ? CAPTURE : 0);
+    for (int piece = 0; piece < 4; piece++) {
+        list.add(from, to, base | piece);
+    }
+}
+
+std::uint64_t piece_attacks(int type, enumSquare sq, std::uint64_t occ) {
+    switch (type) {
+        case nKnight:
+            return movegen::knight_attacks(sq);
+        case nBishop:
+            return movegen::bishop_attacks(occ, sq);
+        case nRook:
+            return movegen::rook_attacks(occ, sq);
+        case nQueen:
+            return movegen::rook_attacks(occ, sq) | movegen::bishop_attacks(occ, sq);
+        case nKing:
+            return movegen::king_attacks(sq);
+    }
+    return 0;
+}
 
 }
 
@@ -82,6 +118,124 @@ std::uint64_t attacks_to(std::uint64_t occupied, enumSquare sq, const Board& b) 
     (precom_king_attacks[sq] & kings) |
     (bishop_attacks(occupied, sq) & bishopsQueens) |
     (rook_attacks(occupied, sq) & rooksQueens);
+}
+
+bool attacked(const Board& b, int sq, int bySide) {
+    return attacks_to(b.occupied(), (enumSquare)sq, b) & b.pieceBB[bySide];
+}
+
+void generate_psuedo_legal(const Board& b, MoveList& list) {
+    int side = b.sideToMove;
+    std::uint64_t us = b.pieceBB[side];
+    std::uint64_t them = b.pieceBB[side ^ 1];
+    std::uint64_t occ = us | them;
+
+    for (int type = nKnight; type <= nKing; type++) {
+        std::uint64_t pieces = b.pieceBB[type] & us;
+        while (pieces) {
+            int from = pop_square(pieces);
+            std::uint64_t targets = piece_attacks(type, enumSquare(from), occ) & ~us;
+            add_moves(list, from, targets & them, CAPTURE);
+            add_moves(list, from, targets & ~them, QUIET);
+        }
+    }
+
+    std::uint64_t pawns = b.pieceBB[nPawn] & us;
+    std::uint64_t empty = ~occ;
+
+    bool white = side == nWhite;
+    int back = white ? 8 : -8;
+    std::uint64_t promoRank = white ? 0xFF00000000000000 : 0x00000000000000FF;
+
+    std::uint64_t single = white
+      ? w_single_push_targets(pawns, empty)
+      : b_single_push_targets(pawns, empty);
+
+    std::uint64_t dbl = white
+      ? w_double_push_targets(pawns, empty)
+      : b_double_push_targets(pawns, empty);
+
+    std::uint64_t t = single & ~promoRank;
+    while (t) {
+        int to = pop_square(t);
+        list.add(to + back, to, QUIET);
+    }
+
+    t = single & promoRank;
+    while (t) {
+        int to = pop_square(t);
+        add_promotions(list, to + back, to, false);
+    }
+
+    t = dbl;
+    while (t) {
+        int to = pop_square(t);
+        list.add(to + 2 * back, to, DOUBLE_PUSH);
+    }
+
+    std::uint64_t p = pawns;
+    while (p) {
+        int from = pop_square(p);
+        std::uint64_t caps = pawn_attacks((enumSquare)from, side) & them;
+        add_moves(list, from, caps & ~promoRank, CAPTURE);
+        t = caps & promoRank;
+        while (t) {
+            add_promotions(list, from, pop_square(t), true);
+        }
+    }
+
+    if (b.enPassantSquare != b.noEnpassant) {
+        std::uint64_t attackers = pawn_attacks((enumSquare)b.enPassantSquare, side ^ 1) & pawns;
+        while (attackers) {
+            list.add(pop_square(attackers), b.enPassantSquare, EP_CAPTURE);
+        }
+    }
+
+    if (white) {
+        if (
+            b.castlingRights & 8
+            && !(occ & (square_bit(f1) | square_bit(g1)))
+            && !attacked(b, e1, nBlack)
+            && !attacked(b, f1, nBlack)
+        ) {
+            list.add(e1, g1, KING_CASTLE);
+        }
+        if (
+            b.castlingRights & 4
+            && !(occ & (square_bit(d1) | square_bit(c1) | square_bit(b1)))
+            && !attacked(b, e1, nBlack)
+            && !attacked(b, d1, nBlack)
+        ) {
+            list.add(e1, c1, KING_CASTLE);
+        }
+    } else {
+        if (
+            b.castlingRights & 2
+            && !(occ & (square_bit(f8) | square_bit(g8)))
+            && !attacked(b, e8, nWhite)
+            && !attacked(b, f8, nWhite)
+        ) {
+            list.add(e8, g8, KING_CASTLE);
+        }
+        if (
+            b.castlingRights & 1
+            && !(occ & (square_bit(d8) | square_bit(c8) | square_bit(b8)))
+            && !attacked(b, e8, nWhite)
+            && !attacked(b, d8, nWhite)
+        ) {
+            list.add(e8, c8, KING_CASTLE);
+        }
+    }
+}
+
+void print_move(const Move& m) {
+    int to = m.get_to();
+    char toFile = 'a' + to % 8;
+    char toRank = '8' - to / 8;
+    int from = m.get_from();
+    char fromFile = 'a' + from % 8;
+    char fromRank = '8' - from / 8;
+    std::cout << fromFile << fromRank << toFile << toRank << '\n';
 }
 
 }

@@ -2,12 +2,6 @@
 
 What's left to make a complete, playable game of chess, in the order to do it.
 
-## 3. Pseudo-legal move generation
-- [ ] Add a "pop lowest bit" loop to turn attack bitboards into a `Move` list
-- [ ] Pawn pushes and double pushes, captures, promotions, en passant
-- [ ] Knight, bishop, rook, queen and king moves
-- [ ] Castling: squares between must be empty, and the king can't pass through an attacked square
-
 ## 4. `make_move` / `unmake_move`
 - [ ] Update the bitboards and the game state from step 1
 - [ ] Keep an undo stack: captured piece, old castling rights, old en passant square, old halfmove clock

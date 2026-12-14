@@ -1,6 +1,10 @@
 #ifndef CHESS_TYPES_HPP
 #define CHESS_TYPES_HPP
 
+#include <cstdint>
+
+constexpr std::uint64_t square_bit(int sq) { return 1ULL << (63 - sq); }
+
 enum enumPiece {
     nWhite, // any white piece
     nBlack, // any black piece
@@ -33,6 +37,16 @@ enum enumDir {
     dNorthWest,
     dSouthEast,
     dSouthWest
+};
+
+enum MoveFlag {
+    QUIET, 
+    DOUBLE_PUSH, 
+    KING_CASTLE,
+    QUEEN_CASTLE,
+    CAPTURE,
+    EP_CAPTURE,
+    PROMOTION = 8
 };
 
 #endif

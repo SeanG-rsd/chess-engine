@@ -43,7 +43,6 @@ public:
     int fullMove = 0;
 
     std::string_view PIECE_CHARS = "PNBRQKpnbrqk";
-    std::uint64_t square_bit(int sq) { return 1ULL << (63 - sq); }
 
     char char_at(int sq);
     void set_char(int sq, char c);
@@ -55,7 +54,6 @@ public:
     std::uint64_t occupied() const { return pieceBB[nWhite] | pieceBB[nBlack]; }
 
     PieceType get_piece_type(enumSquare sq) const { return pieceTypes[sq]; };
-
     void print_board();
 
     Board() {}

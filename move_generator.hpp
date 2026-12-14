@@ -5,6 +5,7 @@
 
 #include "chess_types.hpp"
 #include "move_tables.hpp"
+#include "move_list.hpp"
 #include "board.hpp"
 
 namespace movegen {
@@ -21,6 +22,11 @@ namespace movegen {
     std::uint64_t get_ray_attacks(std::uint64_t occupied, enumDir dir8, enumSquare sq);
 
     std::uint64_t attacks_to(std::uint64_t occupied, enumSquare sq, const Board& b);
+    bool attacked(const Board& b, int sq, int bySide);
+
+    void generate_psuedo_legal(const Board& b, MoveList& list);
+
+    void print_move(const Move& m);
 }
 
 #endif

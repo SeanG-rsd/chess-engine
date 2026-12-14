@@ -20,6 +20,7 @@ promotion, capture, special, special
 1111 - queen promotion capture
 
 */
+
 class Move {
 protected:
     unsigned short mMove;
@@ -37,7 +38,7 @@ public:
     unsigned int get_flags() const { return mMove >> 12; }
 
     void set_to(unsigned int to) { mMove = (mMove & ~0x3F) | (to & 0x3F); }
-    void set_from(unsigned int from) { mMove = (mMove & ~(0xFC0) | ((from & 0x3F) << 6); }
+    void set_from(unsigned int from) { mMove = (mMove & ~(0xFC0)) | ((from & 0x3F) << 6); }
     void set_flags(unsigned int flags) { mMove = (mMove & ~0xF000) | ((flags & 0xF) << 12); }
 
     bool is_capture() { return mMove & 0x4000; }
