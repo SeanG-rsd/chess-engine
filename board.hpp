@@ -3,10 +3,11 @@
 
 #include <cstdint>
 #include <string>
-#include <functional>
+#include <iostream>
 
 #include "chess_types.hpp"
 #include "piece_type.hpp"
+#include "move.hpp"
 
 #define NUM_PIECES 6
 #define BOARD_SIZE 8
@@ -45,7 +46,10 @@ public:
     std::string_view PIECE_CHARS = "PNBRQKpnbrqk";
 
     char char_at(int sq);
-    void set_char(int sq, char c);
+
+    void put_piece(int sq, PieceType pt);
+    void remove_piece(int sq);
+    void move_piece(int from, int to);
 
 // public:
     std::uint64_t get_piece_set(PieceType pt) const { return pieceBB[pt.pColor] & pieceBB[pt.pType]; }
@@ -55,6 +59,9 @@ public:
 
     PieceType get_piece_type(enumSquare sq) const { return pieceTypes[sq]; };
     void print_board();
+
+    void make_move(const Move& m);
+    void unmake_move();
 
     Board() {}
     Board(const std::string& initialState);

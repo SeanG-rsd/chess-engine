@@ -1,7 +1,6 @@
-#include <iostream>
-
 #include "board.hpp"
-#include "piece_type.hpp"
+
+#include "move_tables.hpp"
 
 Board::Board(const std::string& initialState) {
     int i = 0;
@@ -17,7 +16,13 @@ Board::Board(const std::string& initialState) {
     for (char c : initialState) {
         if (c == '/') continue;
         else if (c >= '0' && c <= '8' && i < 64) i += c - '0';
-        else if (i < 64) set_char(i++, c);
+        else if (i < 64) {
+                std::size_t j = PIECE_CHARS.find(c);
+                if (std::string_view::npos == j) return;
+                int color = j / 6;
+                int piece = j % 6 + 2;
+                put_piece(i++, {(enumPiece)color, (enumPiece)piece});
+        }
         else {
             if (c == ' ') {
                 if (halfMove != -1) half = true;
@@ -53,32 +58,83 @@ Board::~Board() {
 
 }
 
-void Board::set_char(int sq, char c) {
-    std::size_t i = PIECE_CHARS.find(c);
-    if (std::string_view::npos == i) return;
-    int color = i / 6;
-    int piece = i % 6 + 2;
-    std::uint64_t bit = square_bit(sq);
+char Board::char_at(int sq) {
+    PieceType pt = pieceTypes[sq];
+    if (pt.pColor == nEmpty || pt.pType == nEmpty) return '.';
 
-    pieceBB[color] |= bit;
-    pieceBB[piece] |= bit;
-
-    pieceTypes[sq] = {(enumPiece)color, (enumPiece)piece};
+    return PIECE_CHARS[pt.pColor * 6 + (pt.pType - nPawn)];
 }
 
-char Board::char_at(int sq) {
+void Board::put_piece(int sq, PieceType pt) {
     std::uint64_t bit = square_bit(sq);
-    int color;
-    if (pieceBB[nWhite] & bit) color = 0;
-    else if (pieceBB[nBlack] & bit) color = 1;
-    else return '.';
+    pieceBB[pt.pColor] |= bit;
+    pieceBB[pt.pType] |= bit;
 
-    for (int t = nPawn; t <= nKing; t++) {
-        if (pieceBB[t] & bit) {
-            return PIECE_CHARS[color * 6 + (t - nPawn)];
-        }
+    pieceTypes[sq] = pt;
+}
+
+void Board::remove_piece(int sq) {
+    std::uint64_t bit = square_bit(sq);
+    PieceType pt = pieceTypes[sq];
+    // assertion
+
+    pieceBB[pt.pColor] &= ~bit;
+    pieceBB[pt.pType] &= ~bit;
+
+    pieceTypes[sq] = {nEmpty, nEmpty};
+}
+
+void Board::move_piece(int from, int to) {
+    PieceType pt = pieceTypes[from];
+
+    put_piece(to, pt);
+    remove_piece(from);
+}
+
+void Board::make_move(const Move& m) {
+    // TODO: add current state to the stack
+    
+    enPassantSquare = noEnpassant;
+    halfMove++;
+
+    if (m.is_capture() || pieceTypes[m.get_from()].pType == nPawn) {
+        halfMove = 0;
     }
-    return '?';
+
+    if (sideToMove == nBlack) fullMove++;
+
+    castlingRights &= ~(castle_clear_mask[m.get_from()]);
+    castlingRights &= ~(castle_clear_mask[m.get_to()]);
+
+    if (m.is_double_push()) {
+        move_piece(m.get_from(), m.get_to());
+        enPassantSquare = m.get_to() + (sideToMove == nWhite ? 8 : -8);
+    } else if (m.is_en_passant_cap()) {
+        move_piece(m.get_from(), m.get_to());
+        remove_piece(m.get_to() + (sideToMove == nWhite ? 8 : -8));
+    } else if (m.is_king_castle()) {
+        move_piece(m.get_from(), m.get_to());
+        int rookFrom = m.get_from() + 3;
+        int rookTo = m.get_to() - 1;
+        move_piece(rookFrom, rookTo);
+    } else if (m.is_queen_castle()) {
+        move_piece(m.get_from(), m.get_to());
+        int rookFrom = m.get_from() - 4;
+        int rookTo = m.get_to() + 1;
+        move_piece(rookFrom, rookTo);
+    } else if (m.is_promotion()) {
+        if (m.is_capture()) remove_piece(m.get_to());
+        remove_piece(m.get_from());
+
+        put_piece(m.get_to(), {(enumPiece)sideToMove, (enumPiece)(nKnight + m.get_promo_type())});
+    } else if (m.is_capture()) {
+        remove_piece(m.get_to());
+        move_piece(m.get_from(), m.get_to());
+    } else {
+        move_piece(m.get_from(), m.get_to());
+    }
+
+    sideToMove ^= 1;
 }
 
 void Board::print_board() {
@@ -86,9 +142,9 @@ void Board::print_board() {
         std::cout << char_at(sq) << ' ';
         if (sq % 8 == 7) std::cout << '\n';
     }
-    std::cout << sideToMove << '\n';
-    std::cout << castlingRights << '\n';
-    std::cout << enPassantSquare << '\n';
-    std::cout << halfMove << '\n';
-    std::cout << fullMove << '\n';
+    // std::cout << sideToMove << '\n';
+    // std::cout << castlingRights << '\n';
+    // std::cout << enPassantSquare << '\n';
+    // std::cout << halfMove << '\n';
+    // std::cout << fullMove << '\n';
 }

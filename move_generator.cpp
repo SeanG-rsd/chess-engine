@@ -23,15 +23,9 @@ int bit_scan(std::uint64_t blocker, bool isNeg) {
 
 bool is_negative_dir(enumDir dir8) { return dir8 == dSouth || dir8 == dSouthEast || dir8 == dSouthWest || dir8 == dEast; }
 
-int pop_square(std::uint64_t& bb) {
-    int bitIdx = std::countr_zero(bb);
-    bb &= bb - 1;
-    return 63 - bitIdx;
-}
-
 void add_moves(MoveList& list, int from, std::uint64_t targets, int flags) {
     while (targets) {
-        list.add(from, pop_square(targets), flags);
+        list.add(from, movegen::pop_square(targets), flags);
     }
 }
 
@@ -124,6 +118,12 @@ bool attacked(const Board& b, int sq, int bySide) {
     return attacks_to(b.occupied(), (enumSquare)sq, b) & b.pieceBB[bySide];
 }
 
+int pop_square(std::uint64_t& bb) {
+    int bitIdx = std::countr_zero(bb);
+    bb &= bb - 1;
+    return 63 - bitIdx;
+}
+
 void generate_psuedo_legal(const Board& b, MoveList& list) {
     int side = b.sideToMove;
     std::uint64_t us = b.pieceBB[side];
@@ -206,7 +206,7 @@ void generate_psuedo_legal(const Board& b, MoveList& list) {
             && !attacked(b, e1, nBlack)
             && !attacked(b, d1, nBlack)
         ) {
-            list.add(e1, c1, KING_CASTLE);
+            list.add(e1, c1, QUEEN_CASTLE);
         }
     } else {
         if (
@@ -223,8 +223,16 @@ void generate_psuedo_legal(const Board& b, MoveList& list) {
             && !attacked(b, e8, nWhite)
             && !attacked(b, d8, nWhite)
         ) {
-            list.add(e8, c8, KING_CASTLE);
+            list.add(e8, c8, QUEEN_CASTLE);
         }
+    }
+}
+
+void print_move_list(const MoveList& list) {
+    std::cout << "move count: " << list.count << '\n';
+    for (int i = 0; i < list.count; i++) {
+        movegen::print_move(list.moves[i]);
+        std::cout << " ";
     }
 }
 
@@ -235,7 +243,7 @@ void print_move(const Move& m) {
     int from = m.get_from();
     char fromFile = 'a' + from % 8;
     char fromRank = '8' - from / 8;
-    std::cout << fromFile << fromRank << toFile << toRank << '\n';
+    std::cout << fromFile << fromRank << toFile << toRank;
 }
 
 }
