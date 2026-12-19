@@ -2,14 +2,6 @@
 
 What's left to make a complete, playable game of chess, in the order to do it.
 
-## 4. `make_move` / `unmake_move`
-- [ ] Update the bitboards and the game state from step 1
-- [ ] Keep an undo stack: captured piece, old castling rights, old en passant square, old halfmove clock
-
-## 5. Legal move filtering
-- [ ] Make each move, check with `attacks_to` whether your own king is attacked, then unmake it
-- [ ] Add `in_check()` (falls out of the above)
-
 ## 6. Perft testing (before building anything more on top)
 - [ ] Count the move tree to a fixed depth and compare with known numbers
   - Starting position, depths 1 to 5: 20 / 400 / 8,902 / 197,281 / 4,865,609

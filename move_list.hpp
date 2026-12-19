@@ -9,6 +9,9 @@ struct MoveList {
     void add(int from, int to, int flags) {
         moves[count++] = Move(from, to, flags);
     }
+    void add(const Move& m) {
+        moves[count++] = Move(m);
+    }
 };
 
 #endif

@@ -25,10 +25,23 @@ int get_user_move(const MoveList& moveList) {
     int toSquare;
     if (input[3] < '1' || input[3] > '8') return -1;
     toSquare = 63 - ((input[3] - '1') * 8 + (7 - toFile));
+    int promo = -1;
+    if (input.length() == 5) {
+        if (input[4] == 'n') promo = 0;
+        if (input[4] == 'b') promo = 1;
+        if (input[4] == 'r') promo = 2;
+        if (input[4] == 'q') promo = 3; 
+
+        if (promo == -1) return -1;
+    }
 
     for (int i = 0; i < moveList.count; i++) {
         if (moveList.moves[i].get_from() != fromSquare) continue;
         if (moveList.moves[i].get_to() != toSquare) continue;
+        if (moveList.moves[i].is_promotion()) {
+            if (promo == -1) continue;
+            if (moveList.moves[i].get_promo_type() != promo) continue;
+        }
 
         return i;
     }
@@ -44,7 +57,9 @@ int main() {
     while (1) {
         board.print_board();
         MoveList list;
-        movegen::generate_psuedo_legal(board, list);
+        movegen::generate_legal(board, list);
+
+        if (list.count == 0) break;
         
         int move = -1;
         while (move == -1) {

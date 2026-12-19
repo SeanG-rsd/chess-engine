@@ -4,10 +4,12 @@
 #include <cstdint>
 #include <string>
 #include <iostream>
+#include <vector>
 
 #include "chess_types.hpp"
 #include "piece_type.hpp"
 #include "move.hpp"
+#include "board_state.hpp"
 
 #define NUM_PIECES 6
 #define BOARD_SIZE 8
@@ -42,6 +44,8 @@ public:
     int noEnpassant = 64;
     int halfMove = 0;
     int fullMove = 0;
+
+    std::vector<BoardState> moveStack;
 
     std::string_view PIECE_CHARS = "PNBRQKpnbrqk";
 

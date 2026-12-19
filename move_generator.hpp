@@ -26,6 +26,7 @@ namespace movegen {
 
     int pop_square(std::uint64_t& bb);
     void generate_psuedo_legal(const Board& b, MoveList& list);
+    void generate_legal(Board& b, MoveList& list);
 
     void print_move_list(const MoveList& list);
     void print_move(const Move& m);

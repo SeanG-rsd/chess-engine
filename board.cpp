@@ -1,5 +1,6 @@
-#include "board.hpp"
+#include <cassert>
 
+#include "board.hpp"
 #include "move_tables.hpp"
 
 Board::Board(const std::string& initialState) {
@@ -66,6 +67,8 @@ char Board::char_at(int sq) {
 }
 
 void Board::put_piece(int sq, PieceType pt) {
+    assert(pt.pColor != nEmpty);
+    assert(pt.pType != nEmpty);
     std::uint64_t bit = square_bit(sq);
     pieceBB[pt.pColor] |= bit;
     pieceBB[pt.pType] |= bit;
@@ -92,8 +95,10 @@ void Board::move_piece(int from, int to) {
 }
 
 void Board::make_move(const Move& m) {
-    // TODO: add current state to the stack
-    
+    enumPiece capturedPiece = pieceTypes[m.get_to()].pType;
+    if (m.is_en_passant_cap()) capturedPiece = nPawn;
+    moveStack.push_back(BoardState{m, (std::uint8_t)castlingRights, (std::uint8_t)enPassantSquare, (std::uint8_t)halfMove, capturedPiece});
+   
     enPassantSquare = noEnpassant;
     halfMove++;
 
@@ -135,6 +140,45 @@ void Board::make_move(const Move& m) {
     }
 
     sideToMove ^= 1;
+}
+
+void Board::unmake_move() {
+    assert(moveStack.size() > 0);
+
+    BoardState state = moveStack[moveStack.size() - 1];
+    Move m = state.move;
+    moveStack.pop_back();
+
+    sideToMove ^= 1;
+    castlingRights = state.castlingRights;
+    halfMove = state.halfMoveClock;
+    enPassantSquare = state.enPassantSquare;
+
+    if (sideToMove == nBlack) fullMove--;
+
+    if (m.is_promotion()) {
+        remove_piece(m.get_to());
+        put_piece(m.get_from(), {(enumPiece)sideToMove, nPawn});    
+    } else if (m.is_king_castle()) {
+        move_piece(m.get_to(), m.get_from());
+        int rookTo = m.get_from() + 3;
+        int rookFrom = m.get_to() - 1;
+        move_piece(rookFrom, rookTo);
+    } else if (m.is_queen_castle()) {
+        move_piece(m.get_to(), m.get_from());
+        int rookTo = m.get_from() - 4;
+        int rookFrom = m.get_to() + 1;
+        move_piece(rookFrom, rookTo);
+    } else {
+        put_piece(m.get_from(), pieceTypes[m.get_to()]);
+        remove_piece(m.get_to());
+    }
+
+    if (m.is_en_passant_cap()) {
+        put_piece(m.get_to() + (sideToMove == nWhite ? 8 : -8), {(enumPiece)(sideToMove ^ 1), state.capturedPiece});
+    } else if (state.capturedPiece != nEmpty) {
+        put_piece(m.get_to(), {(enumPiece)(sideToMove ^ 1), state.capturedPiece});
+    }
 }
 
 void Board::print_board() {

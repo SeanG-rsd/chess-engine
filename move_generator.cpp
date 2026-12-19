@@ -1,5 +1,6 @@
 #include <bit>
 #include <iostream>
+#include <cassert>
 
 #include "move_generator.hpp"
 #include "board.hpp"
@@ -225,6 +226,25 @@ void generate_psuedo_legal(const Board& b, MoveList& list) {
         ) {
             list.add(e8, c8, QUEEN_CASTLE);
         }
+    }
+}
+
+void generate_legal(Board& b, MoveList& list) {
+    list.count = 0;
+    MoveList psuedo;
+    generate_psuedo_legal(b, psuedo);
+
+    for (int i = 0; i < psuedo.count; i++) {
+        b.make_move(psuedo.moves[i]);
+
+        std::uint64_t king = b.pieceBB[b.sideToMove ^ 1] & b.pieceBB[nKing];
+        int sq = pop_square(king);
+        assert(sq >= 0 && sq <= 63);
+        if (!attacked(b, sq, b.sideToMove)) {
+            list.add(psuedo.moves[i]);
+        }
+
+        b.unmake_move();
     }
 }
 
