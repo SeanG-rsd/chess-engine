@@ -2,11 +2,6 @@
 
 What's left to make a complete, playable game of chess, in the order to do it.
 
-## 6. Perft testing (before building anything more on top)
-- [ ] Count the move tree to a fixed depth and compare with known numbers
-  - Starting position, depths 1 to 5: 20 / 400 / 8,902 / 197,281 / 4,865,609
-- [ ] Test "Kiwipete" and the other perft positions on chessprogramming.org (catches castling, en passant and promotion bugs)
-
 ## 7. Game-over detection
 - [ ] Checkmate: no legal moves while in check
 - [ ] Stalemate: no legal moves while not in check

@@ -7,7 +7,6 @@ Board::Board(const std::string& initialState) {
     int i = 0;
     for (int j = 0; j < 8; j++) pieceBB[j] = 0;
     for (int j = 0; j < 64; j++) pieceTypes[j] = {nEmpty, nEmpty};
-    std::cout << initialState << '\n';
     bool enPassant = false;
     bool half = false;
     sideToMove = -1;

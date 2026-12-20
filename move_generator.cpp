@@ -119,6 +119,13 @@ bool attacked(const Board& b, int sq, int bySide) {
     return attacks_to(b.occupied(), (enumSquare)sq, b) & b.pieceBB[bySide];
 }
 
+bool is_in_check(const Board& b, int side) {
+    std::uint64_t king = b.pieceBB[side] & b.pieceBB[nKing];
+    int sq = pop_square(king);
+    assert(sq >= 0 && sq <= 63);
+    return attacked(b, sq, side ^ 1);
+}
+
 int pop_square(std::uint64_t& bb) {
     int bitIdx = std::countr_zero(bb);
     bb &= bb - 1;
@@ -237,10 +244,7 @@ void generate_legal(Board& b, MoveList& list) {
     for (int i = 0; i < psuedo.count; i++) {
         b.make_move(psuedo.moves[i]);
 
-        std::uint64_t king = b.pieceBB[b.sideToMove ^ 1] & b.pieceBB[nKing];
-        int sq = pop_square(king);
-        assert(sq >= 0 && sq <= 63);
-        if (!attacked(b, sq, b.sideToMove)) {
+        if (!is_in_check(b, b.sideToMove ^ 1)) {
             list.add(psuedo.moves[i]);
         }
 

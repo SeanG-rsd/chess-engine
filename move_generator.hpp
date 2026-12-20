@@ -23,6 +23,7 @@ namespace movegen {
 
     std::uint64_t attacks_to(std::uint64_t occupied, enumSquare sq, const Board& b);
     bool attacked(const Board& b, int sq, int bySide);
+    bool is_in_check(const Board& b, int side);
 
     int pop_square(std::uint64_t& bb);
     void generate_psuedo_legal(const Board& b, MoveList& list);

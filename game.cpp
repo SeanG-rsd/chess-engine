@@ -1,6 +1,7 @@
 #include "board.hpp"
 #include "move_generator.hpp"
 #include "chess_types.hpp"
+#include "perf_test.hpp"
 
 #include <string>
 #include <iostream>
@@ -53,6 +54,11 @@ int main() {
     std::string state = "rnbqkbnr/pp1ppppp/8/2p5/4P3/8/PPPP1PPP/RNBQKBNR w KQkq c6 0 2";
     // Board board = Board(state);
     Board board = Board();
+
+    PerfTest pt = PerfTest();
+    pt.run();
+
+    return 0;
     
     while (1) {
         board.print_board();
