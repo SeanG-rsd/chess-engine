@@ -11,6 +11,7 @@ struct BoardState {
     std::uint8_t castlingRights;
     std::uint8_t enPassantSquare;
     std::uint8_t halfMoveClock;
+    std::uint64_t hash;
     enumPiece capturedPiece;
 };
 

@@ -2,9 +2,11 @@
 #include "move_generator.hpp"
 #include "chess_types.hpp"
 #include "perf_test.hpp"
+#include "move_tables.hpp"
 
 #include <string>
 #include <iostream>
+#include <bit>
 
 int get_user_move(const MoveList& moveList) {
     movegen::print_move_list(moveList);
@@ -50,22 +52,54 @@ int get_user_move(const MoveList& moveList) {
     return -1;
 }
 
+GameState is_game_over(const MoveList& moveList, const Board& b) {
+    if (moveList.count == 0) {
+        if (movegen::is_in_check(b, b.sideToMove)) return CHECKMATE;
+        return STALEMATE;
+    }
+
+    if (b.halfMove >= 100) return HALF_MOVE;
+
+    int matches = 0;
+    for (int i = 4; i <= b.halfMove && i <= b.moveStack.size(); i += 2) {
+        if (b.moveStack[b.moveStack.size() - i].hash == b.hash) {
+            matches++;
+        }
+        if (matches == 2) return REPETITION;
+    }
+
+    if ((b.pieceBB[nPawn] | b.pieceBB[nQueen] | b.pieceBB[nRook]) == 0) {
+        int knights = std::popcount(b.pieceBB[nKnight]);
+        int bishops = std::popcount(b.pieceBB[nBishop]);
+        
+        if (bishops + knights <= 1) return INSUFFICIENT;
+        if (knights == 0 &&
+            ((b.pieceBB[nBishop] & light_squares) == 0 || (b.pieceBB[nBishop] & ~light_squares) == 0)) {
+            return INSUFFICIENT;
+        }
+    }
+
+    return PLAY;
+}
+
 int main() {
     std::string state = "rnbqkbnr/pp1ppppp/8/2p5/4P3/8/PPPP1PPP/RNBQKBNR w KQkq c6 0 2";
     // Board board = Board(state);
     Board board = Board();
 
-    PerfTest pt = PerfTest();
-    pt.run();
-
-    return 0;
+    // PerfTest pt = PerfTest();
+    // pt.run();
     
     while (1) {
         board.print_board();
         MoveList list;
         movegen::generate_legal(board, list);
-
-        if (list.count == 0) break;
+        
+        GameState result = is_game_over(list, board);
+        if (result != PLAY) {
+            std::cout << "game over: " << result << '\n';
+            break;
+        }
         
         int move = -1;
         while (move == -1) {

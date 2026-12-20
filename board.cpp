@@ -52,10 +52,34 @@ Board::Board(const std::string& initialState) {
             }
         }
     }
+
+    hash = compute_hash();
 }
 
 Board::~Board() {
 
+}
+
+std::uint64_t Board::compute_hash() const {
+    std::uint64_t computed = 0;
+
+    for (int i = 0; i < 64; i++) {
+        PieceType pt = pieceTypes[i];
+        if (pt.pColor == nEmpty || pt.pType == nEmpty) continue;
+        computed ^= zobrist_keys[(pt.pColor * 6 + (pt.pType - nPawn)) * 64 + i];
+    }
+
+    if (sideToMove == nBlack) computed ^= zobrist_keys[ZOBRIST_SIDE];
+
+    for (int i = 0; i < 4; i++) {
+        if (castlingRights & (1 << i)) computed ^= zobrist_keys[ZOBRIST_CASTLE + i];
+    }
+
+    if (enPassantSquare != noEnpassant) {
+        computed ^= zobrist_keys[ZOBRIST_EP + (enPassantSquare % 8)];
+    }
+
+    return computed;
 }
 
 char Board::char_at(int sq) {
@@ -72,16 +96,19 @@ void Board::put_piece(int sq, PieceType pt) {
     pieceBB[pt.pColor] |= bit;
     pieceBB[pt.pType] |= bit;
 
+    hash ^= zobrist_keys[(pt.pColor * 6 + (pt.pType - nPawn)) * 64 + sq];
+
     pieceTypes[sq] = pt;
 }
 
 void Board::remove_piece(int sq) {
     std::uint64_t bit = square_bit(sq);
     PieceType pt = pieceTypes[sq];
-    // assertion
 
     pieceBB[pt.pColor] &= ~bit;
     pieceBB[pt.pType] &= ~bit;
+
+    hash ^= zobrist_keys[(pt.pColor * 6 + (pt.pType - nPawn)) * 64 + sq];
 
     pieceTypes[sq] = {nEmpty, nEmpty};
 }
@@ -96,9 +123,10 @@ void Board::move_piece(int from, int to) {
 void Board::make_move(const Move& m) {
     enumPiece capturedPiece = pieceTypes[m.get_to()].pType;
     if (m.is_en_passant_cap()) capturedPiece = nPawn;
-    moveStack.push_back(BoardState{m, (std::uint8_t)castlingRights, (std::uint8_t)enPassantSquare, (std::uint8_t)halfMove, capturedPiece});
-   
-    enPassantSquare = noEnpassant;
+    moveStack.push_back(BoardState{m, (std::uint8_t)castlingRights, (std::uint8_t)enPassantSquare, (std::uint8_t)halfMove, hash, capturedPiece});
+
+    if (enPassantSquare != noEnpassant) hash ^= zobrist_keys[ZOBRIST_EP + (enPassantSquare % 8)];  
+    enPassantSquare = noEnpassant;   
     halfMove++;
 
     if (m.is_capture() || pieceTypes[m.get_from()].pType == nPawn) {
@@ -107,8 +135,13 @@ void Board::make_move(const Move& m) {
 
     if (sideToMove == nBlack) fullMove++;
 
+    int oldRights = castlingRights;
     castlingRights &= ~(castle_clear_mask[m.get_from()]);
     castlingRights &= ~(castle_clear_mask[m.get_to()]);
+    int changed = oldRights ^ castlingRights;
+    for (int i = 0; i < 4; i++) {
+        if (changed & (1 << i)) hash ^= zobrist_keys[ZOBRIST_CASTLE + i];
+    }
 
     if (m.is_double_push()) {
         move_piece(m.get_from(), m.get_to());
@@ -139,6 +172,8 @@ void Board::make_move(const Move& m) {
     }
 
     sideToMove ^= 1;
+    hash ^= zobrist_keys[ZOBRIST_SIDE];
+    if (enPassantSquare != noEnpassant) hash ^= zobrist_keys[ZOBRIST_EP + (enPassantSquare % 8)];
 }
 
 void Board::unmake_move() {
@@ -178,6 +213,8 @@ void Board::unmake_move() {
     } else if (state.capturedPiece != nEmpty) {
         put_piece(m.get_to(), {(enumPiece)(sideToMove ^ 1), state.capturedPiece});
     }
+
+    hash = state.hash;
 }
 
 void Board::print_board() {

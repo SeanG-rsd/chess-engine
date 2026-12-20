@@ -49,4 +49,13 @@ enum MoveFlag {
     PROMOTION = 8
 };
 
+enum GameState {
+    PLAY,
+    STALEMATE,
+    CHECKMATE,
+    REPETITION,
+    INSUFFICIENT,
+    HALF_MOVE
+};
+
 #endif

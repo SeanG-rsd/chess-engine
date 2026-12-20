@@ -2,23 +2,9 @@
 
 What's left to make a complete, playable game of chess, in the order to do it.
 
-## 7. Game-over detection
-- [ ] Checkmate: no legal moves while in check
-- [ ] Stalemate: no legal moves while not in check
-- [ ] 50-move rule
-- [ ] Threefold repetition (needs a position history; Zobrist hashing is the usual way)
-- [ ] Insufficient material
-
 ## 8. A way to play
-- [ ] Text loop: print the board with piece letters, read a move like `e2e4`, check it's in the legal list, play it
 - [ ] Later: UCI support to use existing GUIs, or a custom GUI using `images/`
 
 ## After that: the bot
 - [ ] Evaluation
 - [ ] Alpha-beta search
-
----
-
-## Things to watch in the current code
-- **Two numbering systems:** square numbers run a8 = 0 to h1 = 63, but the bitboard bit for a square is `63 - sq`. `get_ray_attacks` already handles this. When turning bits into `Move` from/to values, pick one system and stick to it.
-- **Board copied on every call:** `attacks_to` takes `Board` by value. Pass `const Board&` instead.

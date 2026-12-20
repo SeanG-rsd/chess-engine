@@ -1,7 +1,45 @@
 #ifndef MOVE_TABLES_HPP
 #define MOVE_TABLES_HPP
 
+#include "chess_types.hpp"
+
 #include <cstdint>
+#include <array>
+
+constexpr std::uint64_t splitmix64(std::uint64_t& state) {
+    std::uint64_t z = (state += 0x9E3779B97F4A7C15ULL);
+    z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9ULL;
+    z = (z ^ (z >> 27)) * 0x94D049BB133111EBULL;
+    return z ^ (z >> 31);
+}
+
+constexpr std::array<std::uint64_t, 781> make_zobrist_keys() {
+    std::array<std::uint64_t, 781> keys{};
+    std::uint64_t state = 0x2545F4914F6CDD1DULL;
+    for (auto& key : keys) key = splitmix64(state);
+    return keys;
+}
+
+inline constexpr std::array<std::uint64_t, 781> zobrist_keys = make_zobrist_keys();
+
+// Layout:
+//   [0, 768)   pieces:   (color * 6 + (type - nPawn)) * 64 + square
+//   768        side:     XOR in when Black is to move
+//   [769, 773) castling: one key per rights bit (bit 0 = q, 1 = k, 2 = Q, 3 = K)
+//   [773, 781) en passant file a..h
+inline constexpr int ZOBRIST_SIDE   = 768;
+inline constexpr int ZOBRIST_CASTLE = 769;
+inline constexpr int ZOBRIST_EP     = 773;
+
+constexpr std::uint64_t make_light_squares() {
+    std::uint64_t mask = 0;
+    for (int sq = 0; sq < 64; sq++) {
+        if ((sq / 8 + sq % 8) % 2 == 0) mask |= square_bit(sq);
+    }
+    return mask;
+}
+
+inline constexpr std::uint64_t light_squares = make_light_squares();
 
 inline constexpr std::uint8_t castle_clear_mask[64] = {
     0x01, 0x00, 0x00, 0x00, 0x03, 0x00, 0x00, 0x02,

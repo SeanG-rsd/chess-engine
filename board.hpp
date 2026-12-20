@@ -44,6 +44,7 @@ public:
     int noEnpassant = 64;
     int halfMove = 0;
     int fullMove = 0;
+    std::uint64_t hash = 0;
 
     std::vector<BoardState> moveStack;
 
@@ -54,6 +55,7 @@ public:
     void put_piece(int sq, PieceType pt);
     void remove_piece(int sq);
     void move_piece(int from, int to);
+    std::uint64_t compute_hash() const;
 
 // public:
     std::uint64_t get_piece_set(PieceType pt) const { return pieceBB[pt.pColor] & pieceBB[pt.pType]; }
@@ -67,7 +69,7 @@ public:
     void make_move(const Move& m);
     void unmake_move();
 
-    Board() {}
+    Board() { hash = compute_hash(); }
     Board(const std::string& initialState);
     ~Board();
 

@@ -48,10 +48,12 @@ long PerfTest::perft(Board& b, int depth) {
 
     for (int i = 0; i < psuedo.count; i++) {
         b.make_move(psuedo.moves[i]);
+        assert(b.hash == b.compute_hash() && "Incorrect hash");
         if (!movegen::is_in_check(b, b.sideToMove ^ 1)) {
             node += perft(b, depth - 1);
         }
         b.unmake_move();
+        assert(b.hash == b.compute_hash() && "Incorrect hash");
     }
 
     return node;
