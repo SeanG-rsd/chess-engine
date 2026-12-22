@@ -1,5 +1,6 @@
 #include <limits>
 #include <iostream>
+#include <chrono>
 
 #include "chess_bot.hpp"
 #include "bot_tables.hpp"
@@ -23,6 +24,7 @@ float ChessBot::evaluate_board(const Board& b) {
 }
 
 float ChessBot::minimax(Board& b, int depth) {
+    nodesSearched++;
     if (depth == 0) return evaluate_board(b);
 
     MoveList legalMoves;
@@ -73,11 +75,13 @@ Move ChessBot::get_best_move(Board& b) {
     MoveList legalMoves;
     movegen::generate_legal(b, legalMoves);
 
+    nodesSearched = 0;
     int bestIdx = -1;
     float bestEval = std::numeric_limits<float>::max();
 
+    auto start = std::chrono::steady_clock::now();
+
     for (int i = 0; i < legalMoves.count; i++) {
-        std::cout << i << std::endl;
         b.make_move(legalMoves.moves[i]);
 
         int eval = minimax(b, botDepth - 1);
@@ -93,6 +97,12 @@ Move ChessBot::get_best_move(Board& b) {
     std::cout << "Found best move: "; 
     movegen::print_move(legalMoves.moves[bestIdx]);
     std::cout << std::endl;
+
+    auto end = std::chrono::steady_clock::now();
+
+    auto elapsed = std::chrono::duration_cast<std::chrono::milliseconds>(end - start);
+    std::cout << "Elapsed time: " << elapsed.count() << " ms\n";
+    std::cout << "Noves: " << nodesSearched << '\n';
     
     return legalMoves.moves[bestIdx];
 }

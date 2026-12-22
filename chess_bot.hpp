@@ -4,7 +4,7 @@
 class ChessBot {
 private:
     int botDepth;
-    int nodes;
+    int nodesSearched;
     int botSide;
     Move bestMove;
 
