@@ -3,6 +3,7 @@
 #include "chess_types.hpp"
 #include "perf_test.hpp"
 #include "move_tables.hpp"
+#include "chess_bot.hpp"
 
 #include <string>
 #include <iostream>
@@ -86,9 +87,7 @@ int main() {
     std::string state = "rnbqkbnr/pp1ppppp/8/2p5/4P3/8/PPPP1PPP/RNBQKBNR w KQkq c6 0 2";
     // Board board = Board(state);
     Board board = Board();
-
-    // PerfTest pt = PerfTest();
-    // pt.run();
+    ChessBot bot = ChessBot(4, nBlack);
     
     while (1) {
         board.print_board();
@@ -101,15 +100,21 @@ int main() {
             break;
         }
         
-        int move = -1;
-        while (move == -1) {
-            move = get_user_move(list);
-            if (move == -1) {
-                std::cout << "invalid move...\n";
+        if (board.sideToMove == nWhite) {
+            int move = -1;
+            while (move == -1) {
+                move = get_user_move(list);
+                if (move == -1) {
+                    std::cout << "invalid move...\n";
+                }
             }
-        }
 
-        board.make_move(list.moves[move]);
+            board.make_move(list.moves[move]);
+        } else {
+            Move m = bot.get_best_move(board);
+
+            board.make_move(m);
+        }
     }
 
     return 0;
